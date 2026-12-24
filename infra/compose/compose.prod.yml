@@ -1,0 +1,33 @@
+# Surcharge production : entrée HTTPS unique via Caddy.
+# Les services web, gateway, n8n et n8n-db ne publient aucun port sur l'hôte.
+
+services:
+  n8n:
+    environment:
+      N8N_SECURE_COOKIE: "true"
+      N8N_HOST: ${N8N_HOST:?N8N_HOST est requis}
+      N8N_PROTOCOL: https
+      N8N_EDITOR_BASE_URL: ${N8N_EDITOR_BASE_URL:-}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:?N8N_WEBHOOK_URL est requis}
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - app
+
+volumes:
+  caddy-data:
+  caddy-config:

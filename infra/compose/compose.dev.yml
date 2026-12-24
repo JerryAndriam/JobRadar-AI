@@ -1,0 +1,33 @@
+# Surcharge développement local : ports publiés sur la boucle locale uniquement
+# et cookies n8n autorisés en HTTP local. Aucun port de base de données n'est publié.
+
+services:
+  n8n:
+    environment:
+      N8N_SECURE_COOKIE: "false"
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+    ports:
+      - "127.0.0.1:5678:5678"
+
+  gateway:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+      GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET est requis}
+    ports:
+      - "127.0.0.1:3001:3001"
+
+  web:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+      NUXT_PUBLIC_SUPABASE_URL: ${NUXT_PUBLIC_SUPABASE_URL:-}
+      NUXT_PUBLIC_SUPABASE_ANON_KEY: ${NUXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      GATEWAY_BASE_URL: http://gateway:3001
+    ports:
+      - "127.0.0.1:3000:3000"

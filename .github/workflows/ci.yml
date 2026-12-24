@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      N8N_DB_PASSWORD: ci-n8n-db-password
+      N8N_ENCRYPTION_KEY: ci-n8n-encryption-key
+      GATEWAY_SHARED_SECRET: ci-gateway-shared-secret-0123456789
+      NUXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NUXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build contracts
+        run: npm run build:contracts
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build web and gateway
+        run: npm run build
+
+      - name: Validate Docker Compose base + dev
+        run: docker compose --env-file .env.example -f infra/compose/compose.yml -f infra/compose/compose.dev.yml config --quiet

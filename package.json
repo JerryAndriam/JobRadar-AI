@@ -1,0 +1,35 @@
+{
+  "name": "jobradar-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JobRadar AI — assistant de recherche d'emploi et de préparation de candidatures soumises à validation humaine.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/gateway",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build:contracts && npm run build:gateway && npm run build:web",
+    "build:contracts": "npm run build -w @jobradar/contracts",
+    "build:gateway": "npm run build -w @jobradar/gateway",
+    "build:web": "npm run build -w @jobradar/web",
+    "typecheck": "npm run typecheck -w @jobradar/contracts && npm run typecheck -w @jobradar/gateway",
+    "test": "npm run build:contracts && npm run test -w @jobradar/contracts && npm run test -w @jobradar/gateway",
+    "dev:web": "npm run dev -w @jobradar/web",
+    "dev:gateway": "npm run build:contracts && npm run dev -w @jobradar/gateway",
+    "docker:config": "docker compose --env-file .env -f infra/compose/compose.yml -f infra/compose/compose.dev.yml config --quiet",
+    "docker:dev": "docker compose --env-file .env -f infra/compose/compose.yml -f infra/compose/compose.dev.yml up -d --build",
+    "docker:down": "docker compose --env-file .env -f infra/compose/compose.yml -f infra/compose/compose.dev.yml down",
+    "docker:prod:config": "docker compose --env-file .env -f infra/compose/compose.yml -f infra/compose/compose.prod.yml config --quiet",
+    "docker:prod": "docker compose --env-file .env -f infra/compose/compose.yml -f infra/compose/compose.prod.yml up -d --build",
+    "supabase": "supabase"
+  },
+  "devDependencies": {
+    "supabase": "^3.8.0",
+    "typescript": "~5.9.3"
+  }
+}
