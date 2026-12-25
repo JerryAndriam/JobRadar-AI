@@ -1,0 +1,3 @@
+-- Seed de démonstration (lot 2).
+-- Aucun secret. Les données réelles de test seront créées via l'interface ou des scripts dédiés.
+-- Ce fichier est chargé par `supabase db reset` quand db.seed.enabled = true.
