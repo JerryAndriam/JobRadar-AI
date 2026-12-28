@@ -12,6 +12,9 @@ Migrations SQL versionnées, appliquées dans l'ordre par le CLI Supabase.
 - `0008_indexes_triggers.sql` — index, triggers updated_at, cohérence et immutabilité
 - `0009_rls_policies.sql` — politiques RLS
 - `0010_storage.sql` — bucket privé `jobradar-documents` et policies Storage
+- `0011_data_api_grants.sql` — droits DML/Data API des rôles `authenticated` et `service_role`
+- `0012_profile_sections.sql` — suppression de `profiles.availability`, tables formations et projets
+- `0013_profile_links.sql` — liens optionnels `portfolio_url` et `github_url` sur `profiles`
 
 Commandes utiles :
 

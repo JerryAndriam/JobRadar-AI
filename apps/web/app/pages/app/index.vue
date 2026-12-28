@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'app' })
+useHead({ title: 'Vue d’ensemble · JobRadar AI' })
 
 const { user } = useAuth()
 
@@ -18,7 +19,52 @@ const displayName = computed(() => {
   return email ? email.split('@')[0] || '' : ''
 })
 
-const stats = [
+type ProfileResponse = {
+  profile: {
+    full_name: string
+    location: string
+    summary: string
+    years_experience: number | null
+    languages: string[]
+    preferences: {
+      target_roles: string[]
+    }
+  }
+  skills: Array<{ skill_name: string }>
+  experiences: Array<{ employer: string; role: string }>
+}
+
+const { data: profileData, pending: profilePending } = await useFetch<ProfileResponse>('/api/profile', {
+  server: false,
+  lazy: true,
+})
+
+const profileStatus = computed(() => {
+  if (profilePending.value) return { value: '…', hint: 'Vérification du profil.', complete: false }
+  const p = profileData.value?.profile
+  const skillsCount = profileData.value?.skills?.length || 0
+  const experiencesCount = profileData.value?.experiences?.length || 0
+  if (!p) return { value: 'À compléter', hint: 'Ajoutez vos informations pour activer le matching.', complete: false }
+
+  const checks = [
+    Boolean(p.full_name),
+    Boolean(p.summary),
+    Boolean(p.location),
+    (p.preferences?.target_roles?.length || 0) > 0,
+    skillsCount > 0,
+  ]
+  const done = checks.filter(Boolean).length
+  const complete = done >= 4
+  return {
+    value: complete ? 'Prêt' : 'À compléter',
+    hint: complete
+      ? `${skillsCount} compétence(s), ${experiencesCount} expérience(s).`
+      : `${done}/5 éléments clés renseignés.`,
+    complete,
+  }
+})
+
+const stats = computed(() => [
   {
     label: 'Offres à examiner',
     value: '0',
@@ -31,18 +77,16 @@ const stats = [
     hint: 'Aucune validation en attente.',
   },
   {
+    label: 'Profil candidat',
+    value: profileStatus.value.value,
+    hint: profileStatus.value.hint,
+  },
+  {
     label: 'Collectes actives',
     value: '0',
     hint: 'Aucune source planifiée.',
   },
-  {
-    label: 'Dernière activité',
-    value: '—',
-    hint: 'Aucun événement enregistré.',
-  },
-]
-
-useHead({ title: 'Vue d’ensemble · JobRadar AI' })
+])
 </script>
 
 <template>
@@ -61,7 +105,7 @@ useHead({ title: 'Vue d’ensemble · JobRadar AI' })
         :class="{ featured: stat.featured }"
       >
         <p class="stat-label">{{ stat.label }}</p>
-        <p class="stat-value">{{ stat.value }}</p>
+        <p class="stat-value" :class="{ 'is-text': stat.label === 'Profil candidat' }">{{ stat.value }}</p>
         <p class="stat-hint">{{ stat.hint }}</p>
       </article>
     </section>
@@ -80,12 +124,17 @@ useHead({ title: 'Vue d’ensemble · JobRadar AI' })
         />
       </AppPanel>
 
-      <AppPanel title="À traiter" description="Candidatures en attente de validation.">
-        <AppEmptyState
-          compact
-          title="Rien à valider"
-          description="Chaque candidature préparée restera en attente jusqu’à votre validation explicite."
-        />
+      <AppPanel title="Profil candidat" description="Base utilisée pour l’analyse et le matching.">
+        <div class="profile-status">
+          <p class="profile-status-value" :class="{ ready: profileStatus.complete }">
+            {{ profileStatus.value }}
+          </p>
+          <p class="profile-status-hint">{{ profileStatus.hint }}</p>
+          <NuxtLink to="/app/profile" class="inline-action">
+            {{ profileStatus.complete ? 'Voir le profil' : 'Compléter le profil' }}
+            <span aria-hidden="true">→</span>
+          </NuxtLink>
+        </div>
       </AppPanel>
 
       <AppPanel
@@ -148,6 +197,10 @@ useHead({ title: 'Vue d’ensemble · JobRadar AI' })
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
+.stat-value.is-text {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
 .stat-hint {
   margin: 9px 0 0;
   color: var(--jr-text-secondary);
@@ -171,6 +224,45 @@ useHead({ title: 'Vue d’ensemble · JobRadar AI' })
 }
 .panel-wide {
   min-width: 0;
+}
+.profile-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0 2px;
+}
+.profile-status-value {
+  margin: 0;
+  color: var(--jr-deep);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.profile-status-value.ready {
+  color: var(--jr-deep);
+}
+.profile-status-hint {
+  margin: 0;
+  color: var(--jr-anthracite);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.inline-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--jr-line);
+  color: var(--jr-deep);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.inline-action:hover {
+  border-color: var(--jr-deep);
 }
 .reminder {
   display: flex;
@@ -221,6 +313,9 @@ useHead({ title: 'Vue d’ensemble · JobRadar AI' })
   }
   .stat-value {
     font-size: 30px;
+  }
+  .stat-value.is-text {
+    font-size: 24px;
   }
 }
 </style>

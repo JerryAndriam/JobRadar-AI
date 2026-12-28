@@ -18,7 +18,7 @@
     "build:gateway": "npm run build -w @jobradar/gateway",
     "build:web": "npm run build -w @jobradar/web",
     "typecheck": "npm run typecheck -w @jobradar/contracts && npm run typecheck -w @jobradar/gateway",
-    "test": "npm run build:contracts && npm run test -w @jobradar/contracts && npm run test -w @jobradar/gateway",
+    "test": "npm run build:contracts && npm run test -w @jobradar/contracts && npm run test -w @jobradar/gateway && npm run test -w @jobradar/web",
     "dev:web": "npm run dev -w @jobradar/web",
     "dev:gateway": "npm run build:contracts && npm run dev -w @jobradar/gateway",
     "docker:config": "docker compose --env-file .env -f infra/compose/compose.yml -f infra/compose/compose.dev.yml config --quiet",
