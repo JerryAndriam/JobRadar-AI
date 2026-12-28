@@ -28,6 +28,17 @@ services:
       NODE_ENV: development
       NUXT_PUBLIC_SUPABASE_URL: ${NUXT_PUBLIC_SUPABASE_URL:-}
       NUXT_PUBLIC_SUPABASE_ANON_KEY: ${NUXT_PUBLIC_SUPABASE_ANON_KEY:-}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      NUXT_PUBLIC_ALLOWED_EMAIL: ${NUXT_PUBLIC_ALLOWED_EMAIL:-}
       GATEWAY_BASE_URL: http://gateway:3001
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+      NUXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ../..:/workspace
+      - /workspace/node_modules
+      - /workspace/apps/web/node_modules
+      - /workspace/apps/web/.nuxt
+      - /workspace/apps/web/.output
     ports:
       - "127.0.0.1:3000:3000"

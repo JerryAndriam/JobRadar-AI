@@ -16,9 +16,26 @@ export default defineNuxtConfig({
             "JobRadar AI — détecte les offres d'emploi pertinentes, les évalue et prépare des candidatures soumises à validation humaine.",
         },
       ],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    },
+  },
+  runtimeConfig: {
+    public: {
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      siteUrl: '',
+      allowedEmail: '',
     },
   },
   typescript: {
     strict: true,
+  },
+  vite: {
+    server: {
+      watch: {
+        usePolling: process.env.CHOKIDAR_USEPOLLING === 'true',
+        interval: Number(process.env.CHOKIDAR_INTERVAL || 300),
+      },
+    },
   },
 })

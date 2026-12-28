@@ -2,8 +2,16 @@
 
 Migrations SQL versionnées, appliquées dans l'ordre par le CLI Supabase.
 
-- `0001_initial_schema.sql` (lot 2) : schéma initial, contraintes, index, triggers,
-  RLS, bucket privé `jobradar-documents` et policies Storage.
+- `0001_extensions_and_helpers.sql` — extensions et fonctions utilitaires
+- `0002_profiles.sql` — profil candidat, compétences, expériences
+- `0003_documents.sql` — documents candidat (métadonnées)
+- `0004_sources_collection.sql` — sources, runs de collecte, items bruts
+- `0005_jobs_matching.sql` — offres, analyses IA, matching
+- `0006_applications.sql` — candidatures, documents liés, snapshots, événements
+- `0007_notifications_workflow_audit.sql` — notifications, runs workflow, audit
+- `0008_indexes_triggers.sql` — index, triggers updated_at, cohérence et immutabilité
+- `0009_rls_policies.sql` — politiques RLS
+- `0010_storage.sql` — bucket privé `jobradar-documents` et policies Storage
 
 Commandes utiles :
 

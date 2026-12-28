@@ -6,9 +6,10 @@ profil du candidat et prépare des candidatures **soumises à validation humaine
 Périmètre de référence : Madagascar (Antananarivo) et télétravail international ; métiers
 informatique / développement / digital ; niveau intermédiaire ; CDI, CDD et freelance.
 
-> **Statut : lot 1 — socle technique exécutable.** Aucune fonctionnalité métier (auth,
-> profil, collecte, agents IA, candidatures) n'est encore implémentée. Voir la feuille de
-> route dans `docs/reference/README.md` et les documents PDF de référence.
+> **Statut : socle technique, schéma Supabase et authentification Google livrés.**
+> L'espace personnel (`/app`) présente la structure des écrans ; profil, documents,
+> collecte, agents IA et candidatures restent à brancher. Voir la feuille de route dans
+> `docs/reference/README.md` et les documents PDF de référence.
 
 ## Architecture retenue
 
@@ -63,10 +64,16 @@ npm run dev:gateway      # Gateway sur http://127.0.0.1:3001
 npm run dev:web          # Nuxt sur http://127.0.0.1:3000
 
 # Option B — tout dans Docker Compose (mode développement)
-npm run docker:dev       # n8n-db, n8n, gateway, web
+npm run docker:dev:build  # premier démarrage ou après modification des dépendances/Dockerfile
+npm run docker:dev        # démarre sans reconstruire les images
 # n8n : http://localhost:5678 | Gateway : http://127.0.0.1:3001/health | Web : http://127.0.0.1:3000
 npm run docker:down
 ```
+
+En mode développement Docker, les sources sont montées dans `web` : les modifications de
+`apps/web/app`, `apps/web/server`, `apps/web/public` et `nuxt.config.ts` sont rechargées
+immédiatement sans rebuild. Reconstruire avec `docker:dev:build` uniquement après un
+changement de `package.json`, `package-lock.json` ou de Dockerfile.
 
 En production, `compose.prod.yml` ajoute Caddy (ports 80/443) et ne publie aucun autre port.
 
@@ -79,7 +86,8 @@ En production, `compose.prod.yml` ajoute Caddy (ports 80/443) et ne publie aucun
 | `npm test` | Tests Vitest contrats + Gateway |
 | `npm run dev:web` / `npm run dev:gateway` | Développement hôte |
 | `npm run docker:config` | Valide la config Compose base + dev avec `.env` |
-| `npm run docker:dev` / `npm run docker:down` | Démarre / arrête la pile de développement |
+| `npm run docker:dev:build` | Reconstruit puis démarre la pile de développement |
+| `npm run docker:dev` / `npm run docker:down` | Démarre sans rebuild / arrête la pile de développement |
 | `npm run docker:prod:config` / `npm run docker:prod` | Valide / démarre la pile production |
 | `npm run supabase -- --version` | Exécute le CLI Supabase local |
 
@@ -101,16 +109,18 @@ En production, `compose.prod.yml` ajoute Caddy (ports 80/443) et ne publie aucun
 - Les annonces collectées sont des données non fiables (prompt injection) : outils
   limités, sorties structurées validées, aucune action externe depuis une annonce.
 - Aucune candidature n'est envoyée sans approbation explicite d'un snapshot immuable.
-- Identité visuelle : fond blanc permanent, palette noire/grise, aucun mode sombre.
+- Identité visuelle : fond blanc permanent, palette noire/grise, typographie Inter, aucun mode sombre.
+- Auth : Google via Supabase (`signInWithOAuth`) et callback serveur `GET /auth/confirm`.
+  Renseigner `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `NUXT_PUBLIC_SITE_URL` et éventuellement `NUXT_PUBLIC_ALLOWED_EMAIL`. Ajouter
+  `<NUXT_PUBLIC_SITE_URL>/auth/confirm` dans les Redirect URLs Supabase Auth.
 
 ## Prochaines étapes
 
-1. **Lot 2** : schéma Supabase, migrations SQL, contraintes, index, RLS et policies
-   Storage du bucket privé `jobradar-documents`.
-2. Auth + profil + documents dans Nuxt.
-3. Gateway : premier agent `Job Analyst` via `@opencode/sdk` sur annonces anonymisées.
-4. Collecteurs et workflows n8n (normalisation, déduplication).
-5. Agents complets, matching, préparation des candidatures, approbation, envoi et suivi.
-6. Durcissement : tests sécurité/résilience, sauvegardes, observabilité, déploiement.
+1. Brancher profil, documents et inbox sur Supabase (API serveur Nuxt + RLS).
+2. Gateway : premier agent `Job Analyst` via `@opencode/sdk` sur annonces anonymisées.
+3. Collecteurs et workflows n8n (normalisation, déduplication).
+4. Agents complets, matching, préparation des candidatures, approbation, envoi et suivi.
+5. Durcissement : tests sécurité/résilience, sauvegardes, observabilité, déploiement.
 
 Voir `docs/reference/` pour le détail complet.
