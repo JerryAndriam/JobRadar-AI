@@ -6,10 +6,10 @@ profil du candidat et prépare des candidatures **soumises à validation humaine
 Périmètre de référence : Madagascar (Antananarivo) et télétravail international ; métiers
 informatique / développement / digital ; niveau intermédiaire ; CDI, CDD et freelance.
 
-> **Statut : socle technique, schéma Supabase et authentification Google livrés.**
-> L'espace personnel (`/app`) présente la structure des écrans ; profil, documents,
-> collecte, agents IA et candidatures restent à brancher. Voir la feuille de route dans
-> `docs/reference/README.md` et les documents PDF de référence.
+> **Statut : socle technique, schéma Supabase, authentification Google, profil candidat
+> et bibliothèque de CV livrés.** L'espace personnel (`/app`) présente encore la collecte,
+> les agents IA et les candidatures comme structure à brancher. Voir la feuille de route
+> dans `docs/reference/README.md` et les documents PDF de référence.
 
 ## Architecture retenue
 

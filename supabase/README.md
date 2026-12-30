@@ -46,6 +46,11 @@ Bucket privé `jobradar-documents` (10 MiB, PDF uniquement). Chemins attendus :
 Le premier segment du chemin doit correspondre à `auth.uid()` (contrôlé par RLS Storage
 et par un trigger sur `candidate_documents`).
 
+Les CV importés sont enregistrés avec `type = 'cv_original'`, `source = 'upload'` et un
+`label` lisible. Un seul CV actif est `is_primary = true` par utilisateur et par type,
+garanti par un index unique partiel ; `set_primary_document(uuid)` effectue le changement
+de principal de façon atomique sous RLS.
+
 ## Notes de sécurité
 
 - RLS activée sur toutes les tables exposées ; les politiques comparent `auth.uid()` au

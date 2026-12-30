@@ -429,6 +429,7 @@ onBeforeUnmount(clearSuccessTimer)
     >
       <template #actions>
         <button class="btn-primary" type="button" :disabled="loading || saving" @click="saveProfile">
+          <AppIcon name="save" :size="16" />
           {{ saving ? 'Enregistrement...' : 'Enregistrer le profil' }}
         </button>
       </template>
@@ -448,7 +449,10 @@ onBeforeUnmount(clearSuccessTimer)
           <p class="error-panel-message">{{ loadError }}</p>
         </div>
       </div>
-      <button class="btn-secondary" type="button" @click="loadProfile">Réessayer</button>
+      <button class="btn-secondary" type="button" @click="loadProfile">
+        <AppIcon name="refresh" :size="16" />
+        Réessayer
+      </button>
     </section>
 
     <div v-else-if="loading" class="loading-state" aria-busy="true">
@@ -487,26 +491,30 @@ onBeforeUnmount(clearSuccessTimer)
         </section>
       </div>
 
-      <AppPanel title="Informations générales" description="Identité, contact et positionnement principal.">
+      <AppPanel
+        title="Informations générales"
+        description="Identité, contact et positionnement principal."
+        icon="user"
+      >
         <div class="fields-grid">
           <label class="field">
-            <span>Nom complet</span>
+            <span class="field-lead"><AppIcon name="user" :size="14" />Nom complet</span>
             <input v-model="form.full_name" type="text" autocomplete="name" placeholder="Votre nom" />
           </label>
           <label class="field">
-            <span>E-mail de contact</span>
+            <span class="field-lead"><AppIcon name="mail" :size="14" />E-mail de contact</span>
             <input v-model="form.contact_email" type="email" autocomplete="email" placeholder="vous@exemple.com" />
           </label>
           <label class="field">
-            <span>Téléphone</span>
+            <span class="field-lead"><AppIcon name="phone" :size="14" />Téléphone</span>
             <input v-model="form.phone" type="tel" autocomplete="tel" placeholder="+261 ..." />
           </label>
           <label class="field">
-            <span>Localisation</span>
+            <span class="field-lead"><AppIcon name="map-pin" :size="14" />Localisation</span>
             <input v-model="form.location" type="text" placeholder="Antananarivo, Madagascar" />
           </label>
           <label class="field">
-            <span>Portfolio / site web (optionnel)</span>
+            <span class="field-lead"><AppIcon name="link" :size="14" />Portfolio / site web (optionnel)</span>
             <input
               v-model="form.portfolio_url"
               type="text"
@@ -516,7 +524,7 @@ onBeforeUnmount(clearSuccessTimer)
             />
           </label>
           <label class="field">
-            <span>GitHub (optionnel)</span>
+            <span class="field-lead"><AppIcon name="code" :size="14" />GitHub (optionnel)</span>
             <input
               v-model="form.github_url"
               type="text"
@@ -526,7 +534,7 @@ onBeforeUnmount(clearSuccessTimer)
             />
           </label>
           <label class="field">
-            <span>Années d’expérience</span>
+            <span class="field-lead"><AppIcon name="clock" :size="14" />Années d’expérience</span>
             <select v-model="form.years_range">
               <option value="">Non précisé</option>
               <option
@@ -540,16 +548,23 @@ onBeforeUnmount(clearSuccessTimer)
           </label>
         </div>
         <label class="field field-full">
-          <span>Résumé professionnel</span>
+          <span class="field-lead"><AppIcon name="file-text" :size="14" />Résumé professionnel</span>
           <textarea v-model="form.summary" rows="5" placeholder="Quelques lignes sur votre profil, vos forces et ce que vous recherchez." />
         </label>
       </AppPanel>
 
       <div class="two-col">
-        <AppPanel title="Objectif de recherche" description="Ce que JobRadar doit cibler pour vous.">
+        <AppPanel
+          title="Objectif de recherche"
+          description="Ce que JobRadar doit cibler pour vous."
+          icon="target"
+        >
           <div class="panel-stack">
             <div class="field">
-              <label class="field-label" for="profile-target-roles">Postes visés</label>
+              <label class="field-label" for="profile-target-roles">
+                <AppIcon name="briefcase" :size="14" />
+                Postes visés
+              </label>
               <AppTagInput
                 v-model="form.targetRoles"
                 input-id="profile-target-roles"
@@ -559,7 +574,10 @@ onBeforeUnmount(clearSuccessTimer)
             </div>
 
             <div class="field">
-              <span class="field-label">Types de contrat</span>
+              <span class="field-label">
+                <AppIcon name="file-text" :size="14" />
+                Types de contrat
+              </span>
               <div class="chips">
                 <button
                   v-for="option in contractOptions"
@@ -576,7 +594,10 @@ onBeforeUnmount(clearSuccessTimer)
             </div>
 
             <div class="field">
-              <label class="field-label" for="profile-locations">Zones recherchées</label>
+              <label class="field-label" for="profile-locations">
+                <AppIcon name="map-pin" :size="14" />
+                Zones recherchées
+              </label>
               <AppTagInput
                 v-model="form.locations"
                 input-id="profile-locations"
@@ -587,7 +608,7 @@ onBeforeUnmount(clearSuccessTimer)
 
             <div class="fields-grid compact">
               <label class="field">
-                <span>Télétravail</span>
+                <span class="field-lead"><AppIcon name="globe" :size="14" />Télétravail</span>
                 <select v-model="form.remote">
                   <option value="">Non précisé</option>
                   <option value="oui">Oui</option>
@@ -597,22 +618,29 @@ onBeforeUnmount(clearSuccessTimer)
                 </select>
               </label>
               <label class="field">
-                <span>Mobilité</span>
+                <span class="field-lead"><AppIcon name="map-pin" :size="14" />Mobilité</span>
                 <input v-model="form.mobility" type="text" placeholder="Antananarivo, national, international..." />
               </label>
             </div>
 
             <label class="field">
-              <span>Objectifs</span>
+              <span class="field-lead"><AppIcon name="target" :size="14" />Objectifs</span>
               <textarea v-model="form.objectives" rows="4" placeholder="Type d’entreprise, secteur, évolution souhaitée..." />
             </label>
           </div>
         </AppPanel>
 
-        <AppPanel title="Langues et préférences" description="Langues de travail et préférences de candidature.">
+        <AppPanel
+          title="Langues et préférences"
+          description="Langues de travail et préférences de candidature."
+          icon="globe"
+        >
           <div class="panel-stack">
             <div class="field">
-              <label class="field-label" for="profile-languages">Langues</label>
+              <label class="field-label" for="profile-languages">
+                <AppIcon name="globe" :size="14" />
+                Langues
+              </label>
               <AppTagInput
                 v-model="form.languages"
                 input-id="profile-languages"
@@ -623,30 +651,33 @@ onBeforeUnmount(clearSuccessTimer)
 
             <div class="fields-grid compact">
               <label class="field">
-                <span>Salaire minimum</span>
+                <span class="field-lead"><AppIcon name="wallet" :size="14" />Salaire minimum</span>
                 <input v-model="form.salary_min" type="number" min="0" step="1" placeholder="Optionnel" />
               </label>
               <label class="field">
-                <span>Salaire maximum</span>
+                <span class="field-lead"><AppIcon name="wallet" :size="14" />Salaire maximum</span>
                 <input v-model="form.salary_max" type="number" min="0" step="1" placeholder="Optionnel" />
               </label>
             </div>
 
             <label class="field">
-              <span>Notes internes</span>
+              <span class="field-lead"><AppIcon name="file-text" :size="14" />Notes internes</span>
               <textarea v-model="form.notes" rows="4" placeholder="Contraintes, préférences, points à éviter..." />
             </label>
           </div>
         </AppPanel>
       </div>
 
-      <AppPanel title="Compétences" description="Compétences utilisées pour évaluer la pertinence des offres.">
-        <template #header>
-          <div>
-            <h2>Compétences</h2>
-            <p>Compétences utilisées pour évaluer la pertinence des offres.</p>
-          </div>
-          <button class="btn-secondary" type="button" @click="addSkill">Ajouter une compétence</button>
+      <AppPanel
+        title="Compétences"
+        description="Compétences utilisées pour évaluer la pertinence des offres."
+        icon="sparkles"
+      >
+        <template #actions>
+          <button class="btn-secondary" type="button" @click="addSkill">
+            <AppIcon name="plus" :size="16" />
+            Ajouter une compétence
+          </button>
         </template>
 
         <div v-if="skills.length === 0" class="inline-empty">
@@ -657,7 +688,10 @@ onBeforeUnmount(clearSuccessTimer)
           <div v-for="(skill, index) in skills" :key="index" class="repeat-card">
             <div class="repeat-card-head">
               <p class="repeat-card-title">Compétence {{ index + 1 }}</p>
-              <button class="btn-ghost-danger" type="button" @click="removeSkill(index)">Retirer</button>
+              <button class="btn-ghost-danger" type="button" @click="removeSkill(index)">
+                <AppIcon name="trash" :size="14" />
+                Retirer
+              </button>
             </div>
             <div class="fields-grid">
               <label class="field">
@@ -681,13 +715,16 @@ onBeforeUnmount(clearSuccessTimer)
         </div>
       </AppPanel>
 
-      <AppPanel title="Expériences" description="Expériences professionnelles les plus pertinentes.">
-        <template #header>
-          <div>
-            <h2>Expériences</h2>
-            <p>Expériences professionnelles les plus pertinentes.</p>
-          </div>
-          <button class="btn-secondary" type="button" @click="addExperience">Ajouter une expérience</button>
+      <AppPanel
+        title="Expériences"
+        description="Expériences professionnelles les plus pertinentes."
+        icon="briefcase"
+      >
+        <template #actions>
+          <button class="btn-secondary" type="button" @click="addExperience">
+            <AppIcon name="plus" :size="16" />
+            Ajouter une expérience
+          </button>
         </template>
 
         <div v-if="experiences.length === 0" class="inline-empty">
@@ -698,7 +735,10 @@ onBeforeUnmount(clearSuccessTimer)
           <div v-for="(exp, index) in experiences" :key="index" class="repeat-card">
             <div class="repeat-card-head">
               <p class="repeat-card-title">Expérience {{ index + 1 }}</p>
-              <button class="btn-ghost-danger" type="button" @click="removeExperience(index)">Retirer</button>
+              <button class="btn-ghost-danger" type="button" @click="removeExperience(index)">
+                <AppIcon name="trash" :size="14" />
+                Retirer
+              </button>
             </div>
 
             <div class="fields-grid">
@@ -743,13 +783,16 @@ onBeforeUnmount(clearSuccessTimer)
         </div>
       </AppPanel>
 
-      <AppPanel title="Formation" description="Diplômes, certifications et parcours de formation.">
-        <template #header>
-          <div>
-            <h2>Formation</h2>
-            <p>Diplômes, certifications et parcours de formation.</p>
-          </div>
-          <button class="btn-secondary" type="button" @click="addEducation">Ajouter une formation</button>
+      <AppPanel
+        title="Formation"
+        description="Diplômes, certifications et parcours de formation."
+        icon="graduation"
+      >
+        <template #actions>
+          <button class="btn-secondary" type="button" @click="addEducation">
+            <AppIcon name="plus" :size="16" />
+            Ajouter une formation
+          </button>
         </template>
 
         <div v-if="education.length === 0" class="inline-empty">
@@ -760,7 +803,10 @@ onBeforeUnmount(clearSuccessTimer)
           <div v-for="(edu, index) in education" :key="index" class="repeat-card">
             <div class="repeat-card-head">
               <p class="repeat-card-title">Formation {{ index + 1 }}</p>
-              <button class="btn-ghost-danger" type="button" @click="removeEducation(index)">Retirer</button>
+              <button class="btn-ghost-danger" type="button" @click="removeEducation(index)">
+                <AppIcon name="trash" :size="14" />
+                Retirer
+              </button>
             </div>
 
             <div class="fields-grid">
@@ -799,13 +845,16 @@ onBeforeUnmount(clearSuccessTimer)
         </div>
       </AppPanel>
 
-      <AppPanel title="Projets" description="Réalisations personnelles ou professionnelles à valoriser.">
-        <template #header>
-          <div>
-            <h2>Projets</h2>
-            <p>Réalisations personnelles ou professionnelles à valoriser.</p>
-          </div>
-          <button class="btn-secondary" type="button" @click="addProject">Ajouter un projet</button>
+      <AppPanel
+        title="Projets"
+        description="Réalisations personnelles ou professionnelles à valoriser."
+        icon="folder"
+      >
+        <template #actions>
+          <button class="btn-secondary" type="button" @click="addProject">
+            <AppIcon name="plus" :size="16" />
+            Ajouter un projet
+          </button>
         </template>
 
         <div v-if="projects.length === 0" class="inline-empty">
@@ -816,7 +865,10 @@ onBeforeUnmount(clearSuccessTimer)
           <div v-for="(project, index) in projects" :key="index" class="repeat-card">
             <div class="repeat-card-head">
               <p class="repeat-card-title">Projet {{ index + 1 }}</p>
-              <button class="btn-ghost-danger" type="button" @click="removeProject(index)">Retirer</button>
+              <button class="btn-ghost-danger" type="button" @click="removeProject(index)">
+                <AppIcon name="trash" :size="14" />
+                Retirer
+              </button>
             </div>
 
             <div class="fields-grid">
@@ -868,6 +920,7 @@ onBeforeUnmount(clearSuccessTimer)
       <div class="form-footer">
         <p class="form-footer-note">Les modifications sont enregistrées dans votre espace Supabase.</p>
         <button class="btn-primary" type="submit" :disabled="saving">
+          <AppIcon name="save" :size="16" />
           {{ saving ? 'Enregistrement...' : 'Enregistrer le profil' }}
         </button>
       </div>
@@ -914,9 +967,17 @@ onBeforeUnmount(clearSuccessTimer)
 }
 .field > span,
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--jr-deep);
   font-size: 12.5px;
   font-weight: 600;
+}
+.field > span svg,
+.field-label svg {
+  flex-shrink: 0;
+  color: var(--jr-anthracite);
 }
 .field input,
 .field select,
@@ -1050,6 +1111,7 @@ onBeforeUnmount(clearSuccessTimer)
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 40px;
   padding: 0 16px;
   border-radius: 9px;
@@ -1058,6 +1120,9 @@ onBeforeUnmount(clearSuccessTimer)
   font-weight: 600;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn-ghost-danger {
+  gap: 6px;
 }
 .btn-primary {
   border: 1px solid var(--jr-deep);

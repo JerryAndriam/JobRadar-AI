@@ -4,6 +4,7 @@ defineProps<{
   description?: string
   linkTo?: string
   linkLabel?: string
+  icon?: string
 }>()
 </script>
 
@@ -11,14 +12,22 @@ defineProps<{
   <section class="panel">
     <header v-if="title || $slots.header" class="panel-header">
       <slot name="header">
-        <div>
-          <h2>{{ title }}</h2>
-          <p v-if="description">{{ description }}</p>
+        <div class="panel-heading">
+          <span v-if="icon" class="panel-icon">
+            <AppIcon :name="icon" :size="18" />
+          </span>
+          <div>
+            <h2>{{ title }}</h2>
+            <p v-if="description">{{ description }}</p>
+          </div>
         </div>
-        <NuxtLink v-if="linkTo" :to="linkTo" class="panel-link">
-          {{ linkLabel || 'Ouvrir' }}
-          <span aria-hidden="true">→</span>
-        </NuxtLink>
+        <div v-if="$slots.actions || linkTo" class="panel-actions">
+          <slot name="actions" />
+          <NuxtLink v-if="linkTo" :to="linkTo" class="panel-link">
+            {{ linkLabel || 'Ouvrir' }}
+            <span aria-hidden="true">→</span>
+          </NuxtLink>
+        </div>
       </slot>
     </header>
     <div class="panel-body">
@@ -45,6 +54,23 @@ defineProps<{
   padding-bottom: 16px;
   border-bottom: 1px solid var(--jr-line);
 }
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.panel-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--jr-line);
+  border-radius: 10px;
+  background: var(--jr-mist);
+  color: var(--jr-deep);
+}
 .panel-header h2 {
   margin: 0;
   color: var(--jr-deep);
@@ -57,6 +83,12 @@ defineProps<{
   color: var(--jr-anthracite);
   font-size: 13px;
   line-height: 1.6;
+}
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 .panel-link {
   display: inline-flex;
@@ -86,9 +118,12 @@ defineProps<{
   }
   .panel-header {
     flex-direction: column;
-    gap: 9px;
+    gap: 12px;
     margin-bottom: 16px;
     padding-bottom: 14px;
+  }
+  .panel-actions {
+    width: 100%;
   }
 }
 </style>

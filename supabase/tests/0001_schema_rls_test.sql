@@ -83,23 +83,25 @@ select ok(
 set local role service_role;
 set local request.jwt.claim.role = 'service_role';
 
-insert into public.candidate_documents (id, user_id, type, storage_path, file_name, mime_type)
+insert into public.candidate_documents (id, user_id, type, storage_path, file_name, label, mime_type)
 values (
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   '11111111-1111-4111-8111-111111111111',
   'cv_original',
   '11111111-1111-4111-8111-111111111111/cv/original/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.pdf',
   'cv-alice.pdf',
+  'CV Alice',
   'application/pdf'
 );
 
-insert into public.candidate_documents (id, user_id, type, storage_path, file_name, mime_type)
+insert into public.candidate_documents (id, user_id, type, storage_path, file_name, label, mime_type)
 values (
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
   '22222222-2222-4222-8222-222222222222',
   'cv_original',
   '22222222-2222-4222-8222-222222222222/cv/original/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.pdf',
   'cv-bob.pdf',
+  'CV Bob',
   'application/pdf'
 );
 
@@ -149,9 +151,9 @@ select is(
 
 -- Alice ne peut pas insérer un document pour Bob
 select throws_ok(
-  $$insert into public.candidate_documents (user_id, type, storage_path, file_name, mime_type)
+  $$insert into public.candidate_documents (user_id, type, storage_path, file_name, label, mime_type)
     values ('22222222-2222-4222-8222-222222222222', 'cv_original',
-      '22222222-2222-4222-8222-222222222222/cv/original/hack.pdf', 'hack.pdf', 'application/pdf')$$,
+      '22222222-2222-4222-8222-222222222222/cv/original/hack.pdf', 'hack.pdf', 'Hack', 'application/pdf')$$,
   '42501',
   null,
   'RLS refuse l''insertion d''un document pour un autre utilisateur'
