@@ -125,5 +125,17 @@ withDefaults(
       <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
       <circle cx="12" cy="12" r="2.5" />
     </template>
+    <template v-else-if="name === 'arrow-left'">
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </template>
+    <template v-else-if="name === 'external-link'">
+      <path d="M13 5h6v6M19 5l-8 8M11 7H6a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 6 19h9a1.5 1.5 0 0 0 1.5-1.5V13" />
+    </template>
+    <template v-else-if="name === 'check'">
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </template>
+    <template v-else-if="name === 'x'">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </template>
   </svg>
 </template>

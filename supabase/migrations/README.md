@@ -16,6 +16,7 @@ Migrations SQL versionnées, appliquées dans l'ordre par le CLI Supabase.
 - `0012_profile_sections.sql` — suppression de `profiles.availability`, tables formations et projets
 - `0013_profile_links.sql` — liens optionnels `portfolio_url` et `github_url` sur `profiles`
 - `0014_document_variants.sql` — libellé/source des documents, unicité du document principal et fonction `set_primary_document`
+- `0015_jobs_inbox.sql` — état de lecture `jobs.read_at` et index de liste de l'inbox
 
 Commandes utiles :
 

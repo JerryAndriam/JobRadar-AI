@@ -15,6 +15,16 @@ de JobRadar AI. C'est la **source de vérité** métier.
   association inter-utilisateurs refusée, immutabilité audit/snapshot, trigger profil).
 - `supabase/seed.sql` : seed vide (placeholder).
 
+## Inbox des offres
+
+- `supabase/migrations/0015_jobs_inbox.sql` ajoute `jobs.read_at` (état de lecture) et
+  l'index `(user_id, status, created_at desc)` utilisé par la liste de l'inbox.
+- Les décisions de l'utilisateur mettent à jour `jobs.status` uniquement pour les statuts
+  inbox (`analysée`, `pertinente`, `ignorée`) ; les statuts hors inbox sont refusés par
+  l'API et restent soumis aux politiques RLS existantes.
+- `supabase/tests/0006_jobs_inbox_test.sql` couvre la colonne de lecture, l'isolation
+  inter-utilisateurs et les mises à jour autorisées/refusées.
+
 ## CLI Supabase
 
 Le CLI est installé comme dépendance de développement à la racine (`supabase` 3.8.0).

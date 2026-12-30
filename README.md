@@ -6,10 +6,10 @@ profil du candidat et prépare des candidatures **soumises à validation humaine
 Périmètre de référence : Madagascar (Antananarivo) et télétravail international ; métiers
 informatique / développement / digital ; niveau intermédiaire ; CDI, CDD et freelance.
 
-> **Statut : socle technique, schéma Supabase, authentification Google, profil candidat
-> et bibliothèque de CV livrés.** L'espace personnel (`/app`) présente encore la collecte,
-> les agents IA et les candidatures comme structure à brancher. Voir la feuille de route
-> dans `docs/reference/README.md` et les documents PDF de référence.
+> **Statut : socle technique, schéma Supabase, authentification Google, profil candidat,
+> bibliothèque de CV et inbox des offres livrés.** L'espace personnel (`/app`) présente
+> encore la collecte, les agents IA et les candidatures comme structure à brancher. Voir
+> la feuille de route dans `docs/reference/README.md` et les documents PDF de référence.
 
 ## Architecture retenue
 
@@ -115,12 +115,24 @@ En production, `compose.prod.yml` ajoute Caddy (ports 80/443) et ne publie aucun
   `NUXT_PUBLIC_SITE_URL` et éventuellement `NUXT_PUBLIC_ALLOWED_EMAIL`. Ajouter
   `<NUXT_PUBLIC_SITE_URL>/auth/confirm` dans les Redirect URLs Supabase Auth.
 
+## Inbox des offres
+
+- `/app/inbox` : liste paginée des offres analysées et filtrées par statut (toutes,
+  à examiner, retenues, écartées), avec recherche serveur sur le titre, l'entreprise et
+  le lieu. Les offres sont triées par score décroissant puis par date de création.
+- `/app/inbox/[id]` : détail de l'offre, dernière analyse et détail du matching. Les
+  décisions (retenir, écarter, remettre à examiner) et l'état lu/non lu sont enregistrés
+  via `PATCH /api/jobs/[id]` ; l'ouverture du détail marque l'offre comme lue.
+- API serveur : `GET /api/jobs`, `GET /api/jobs/[id]`, `PATCH /api/jobs/[id]`. Toutes
+  les requêtes utilisent la session utilisateur et les politiques RLS ; aucune ne rend
+  le contenu de l'annonce en HTML et les URL externes sont limitées à `http(s)`.
+- L'inbox restera vide tant que la collecte et le matching ne seront pas branchés.
+
 ## Prochaines étapes
 
-1. Brancher profil, documents et inbox sur Supabase (API serveur Nuxt + RLS).
-2. Gateway : premier agent `Job Analyst` via `@opencode/sdk` sur annonces anonymisées.
-3. Collecteurs et workflows n8n (normalisation, déduplication).
-4. Agents complets, matching, préparation des candidatures, approbation, envoi et suivi.
-5. Durcissement : tests sécurité/résilience, sauvegardes, observabilité, déploiement.
+1. Gateway : premier agent `Job Analyst` via `@opencode/sdk` sur annonces anonymisées.
+2. Collecteurs et workflows n8n (normalisation, déduplication, alimentation de l'inbox).
+3. Agents complets, matching, préparation des candidatures, approbation, envoi et suivi.
+4. Durcissement : tests sécurité/résilience, sauvegardes, observabilité, déploiement.
 
 Voir `docs/reference/` pour le détail complet.
