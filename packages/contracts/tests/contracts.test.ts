@@ -5,6 +5,7 @@ import {
   JOB_STATUSES,
   TASK_TYPES,
   analyzeJobPayloadSchema,
+  analyzeJobResultSchema,
   apiErrorSchema,
   errorCodeSchema,
   taskRequestSchema,
@@ -97,6 +98,88 @@ describe('analyzeJobPayloadSchema', () => {
       analyzeJobPayloadSchema.safeParse({
         ...validTask.payload,
         full_cv: 'contenu sensible',
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe('analyzeJobResultSchema', () => {
+  const validResult = {
+    summary:
+      'Développeur TypeScript intermédiaire pour un CDI à Antananarivo, avec missions et stack précisées.',
+    extracted_requirements: [
+      {
+        category: 'skill',
+        name: 'TypeScript',
+        detail: 'Maîtrise professionnelle attendue',
+      },
+      {
+        category: 'language',
+        name: 'Français',
+      },
+    ],
+    seniority: 'intermédiaire',
+    risk_flags: ['Salaire non précisé'],
+    confidence: 0.86,
+  }
+
+  it('accepte un résultat complet conforme à job_analyses', () => {
+    const parsed = analyzeJobResultSchema.parse(validResult)
+    expect(parsed.summary).toContain('Développeur TypeScript')
+    expect(parsed.extracted_requirements).toHaveLength(2)
+    expect(parsed.confidence).toBe(0.86)
+  })
+
+  it('accepte un niveau inconnu et une exigence sans détail', () => {
+    const parsed = analyzeJobResultSchema.parse({
+      ...validResult,
+      seniority: null,
+      extracted_requirements: [{ category: 'other', name: 'Disponibilité immédiate' }],
+    })
+    expect(parsed.seniority).toBeNull()
+    expect(parsed.extracted_requirements[0]).toEqual({
+      category: 'other',
+      name: 'Disponibilité immédiate',
+    })
+  })
+
+  it('refuse une confiance hors de l’intervalle 0..1', () => {
+    expect(
+      analyzeJobResultSchema.safeParse({ ...validResult, confidence: 1.2 }).success,
+    ).toBe(false)
+    expect(
+      analyzeJobResultSchema.safeParse({ ...validResult, confidence: -0.1 }).success,
+    ).toBe(false)
+  })
+
+  it('refuse un résumé vide', () => {
+    expect(
+      analyzeJobResultSchema.safeParse({ ...validResult, summary: '   ' }).success,
+    ).toBe(false)
+  })
+
+  it('refuse une catégorie d’exigence inconnue', () => {
+    expect(
+      analyzeJobResultSchema.safeParse({
+        ...validResult,
+        extracted_requirements: [{ category: 'inconnue', name: 'Test' }],
+      }).success,
+    ).toBe(false)
+  })
+
+  it('refuse les champs supplémentaires non prévus', () => {
+    expect(
+      analyzeJobResultSchema.safeParse({
+        ...validResult,
+        extra: 'ne-doit-pas-passer',
+      }).success,
+    ).toBe(false)
+    expect(
+      analyzeJobResultSchema.safeParse({
+        ...validResult,
+        extracted_requirements: [
+          { category: 'skill', name: 'TypeScript', confident: true },
+        ],
       }).success,
     ).toBe(false)
   })

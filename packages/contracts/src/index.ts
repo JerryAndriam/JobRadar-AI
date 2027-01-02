@@ -111,6 +111,55 @@ export const analyzeJobPayloadSchema = z
 
 export type AnalyzeJobPayload = z.infer<typeof analyzeJobPayloadSchema>
 
+export const JOB_SENIORITY_LEVELS = [
+  'junior',
+  'intermédiaire',
+  'senior',
+  'lead',
+  'inconnu',
+] as const
+
+export const jobSenioritySchema = z.enum(JOB_SENIORITY_LEVELS)
+
+export const JOB_REQUIREMENT_CATEGORIES = [
+  'skill',
+  'experience',
+  'education',
+  'language',
+  'tool',
+  'location',
+  'contract',
+  'other',
+] as const
+
+export const jobRequirementCategorySchema = z.enum(JOB_REQUIREMENT_CATEGORIES)
+
+export const jobRequirementSchema = z
+  .object({
+    category: jobRequirementCategorySchema,
+    name: z.string().trim().min(1).max(200),
+    detail: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict()
+
+export type JobRequirement = z.infer<typeof jobRequirementSchema>
+
+/**
+ * Résultat structuré de l'agent Job Analyst.
+ * Ce contrat est aligné sur la table `job_analyses` (sans métadonnées de persistance).
+ */
+export const analyzeJobResultSchema = z
+  .object({
+    summary: z.string().trim().min(1).max(4000),
+    extracted_requirements: z.array(jobRequirementSchema).max(100),
+    seniority: jobSenioritySchema.nullable(),
+    risk_flags: z.array(z.string().trim().min(1).max(300)).max(50),
+    confidence: z.number().min(0).max(1),
+  })
+  .strict()
+
+export type AnalyzeJobResult = z.infer<typeof analyzeJobResultSchema>
+
 /**
  * Réponse normalisée de la Gateway (spécifications §15.2).
  * Sert de contrat indicatif : l'exécution réelle des agents arrivera aux lots suivants.

@@ -73,6 +73,7 @@ services:
       HOST: 0.0.0.0
       LOG_LEVEL: ${LOG_LEVEL:-info}
       GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET est requis}
+      GATEWAY_MODEL: ${GATEWAY_MODEL:-nvidia/qwen/qwen4-35b-a3b}
     expose:
       - "3001"
     healthcheck:

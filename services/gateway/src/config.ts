@@ -4,10 +4,12 @@ export interface GatewayConfig {
   nodeEnv: string
   logLevel: string
   gatewaySharedSecret: string
+  gatewayModel: string
 }
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const
 const MIN_SECRET_LENGTH = 16
+const DEFAULT_GATEWAY_MODEL = 'nvidia/qwen/qwen4-35b-a3b'
 
 function parsePort(raw: string): number {
   const trimmed = raw.trim()
@@ -33,11 +35,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     )
   }
 
+  const rawModel = env.GATEWAY_MODEL
+  const gatewayModel = rawModel === undefined ? DEFAULT_GATEWAY_MODEL : rawModel.trim()
+  if (!gatewayModel) {
+    throw new Error('GATEWAY_MODEL est requis (format provider/model).')
+  }
+
   return {
     port: parsePort(env.PORT?.trim() || '3001'),
     host: env.HOST?.trim() || '0.0.0.0',
     nodeEnv: env.NODE_ENV?.trim() || 'development',
     logLevel,
     gatewaySharedSecret: secret,
+    gatewayModel,
   }
 }

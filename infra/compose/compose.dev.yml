@@ -18,6 +18,7 @@ services:
       NODE_ENV: development
       LOG_LEVEL: debug
       GATEWAY_SHARED_SECRET: ${GATEWAY_SHARED_SECRET:?GATEWAY_SHARED_SECRET est requis}
+      GATEWAY_MODEL: ${GATEWAY_MODEL:-nvidia/qwen/qwen4-35b-a3b}
     ports:
       - "127.0.0.1:3001:3001"
 

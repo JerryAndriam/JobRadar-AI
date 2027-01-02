@@ -91,15 +91,18 @@ En production, `compose.prod.yml` ajoute Caddy (ports 80/443) et ne publie aucun
 | `npm run docker:prod:config` / `npm run docker:prod` | Valide / démarre la pile production |
 | `npm run supabase -- --version` | Exécute le CLI Supabase local |
 
-## Contrats Gateway (lot 1)
+## Contrats Gateway
 
 - `GET /health` — public, état du service.
 - `GET /ready` — public, configuration + import du SDK OpenCode.
 - `POST /v1/tasks/analyze-job` — authentifié (`x-gateway-secret` ou
   `Authorization: Bearer`), valide l'enveloppe de tâche (`task_id`, `task_type`,
   `user_id`, `correlation_id`, `payload`) et le payload `analyze_job` (`job_id`,
-  `job_text`). **Renvoie actuellement `501 NOT_IMPLEMENTED`** : l'exécution réelle de
-  l'agent `Job Analyst` via OpenCode SDK arrive au lot suivant.
+  `job_text`). Exécute l'agent `Job Analyst` via `@opencode/sdk` et renvoie une
+  réponse normalisée (`status`, `model_used`, `duration_ms`, `result`, `warnings`,
+  `trace_id`). Le résultat est un JSON strict validé (`summary`,
+  `extracted_requirements`, `seniority`, `risk_flags`, `confidence`). Les erreurs
+  sont normalisées (`MODEL_UNAVAILABLE`, `MODEL_OUTPUT_INVALID`, `TASK_TIMEOUT`, etc.).
 
 ## Configuration et secrets
 
@@ -130,9 +133,8 @@ En production, `compose.prod.yml` ajoute Caddy (ports 80/443) et ne publie aucun
 
 ## Prochaines étapes
 
-1. Gateway : premier agent `Job Analyst` via `@opencode/sdk` sur annonces anonymisées.
-2. Collecteurs et workflows n8n (normalisation, déduplication, alimentation de l'inbox).
-3. Agents complets, matching, préparation des candidatures, approbation, envoi et suivi.
-4. Durcissement : tests sécurité/résilience, sauvegardes, observabilité, déploiement.
+1. Workflows n8n (WF-06 analyse, collecte, normalisation, déduplication, alimentation de l'inbox).
+2. Agents complets (matching, préparation des candidatures, contrôle qualité), approbation, envoi et suivi.
+3. Durcissement : tests sécurité/résilience, sauvegardes, observabilité, déploiement.
 
 Voir `docs/reference/` pour le détail complet.

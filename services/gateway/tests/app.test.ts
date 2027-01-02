@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
+import { JobAnalystError, type JobAnalyst } from '../src/agents/job-analyst'
 
 const SECRET = 'test-secret-0123456789abcdef'
 const taskId = '7c9b8b7e-4d0f-4a7e-9d2a-6f0b8c1d2e3f'
@@ -15,14 +16,38 @@ const validTask = {
   correlation_id: correlationId,
   payload: {
     job_id: jobId,
-    job_text: 'Développeur TypeScript intermédiaire, CDI à Antananarivo.',
+    job_text: 'Développeur TypeScript intermédiaire, CDI à Antananarivo. Missions: développer des API.',
   },
 }
 
+const analysisResult = {
+  result: {
+    summary: 'Poste de développeur TypeScript intermédiaire en CDI à Antananarivo.',
+    extracted_requirements: [{ category: 'skill' as const, name: 'TypeScript' }],
+    seniority: 'intermédiaire' as const,
+    risk_flags: [],
+    confidence: 0.91,
+  },
+  modelUsed: 'nvidia/qwen/qwen4-35b-a3b',
+  durationMs: 1234,
+  warnings: [],
+  promptVersion: 'job-analyst-v1',
+}
+
+function createFakeAnalyst(impl?: JobAnalyst['analyze']): JobAnalyst & { analyze: ReturnType<typeof vi.fn> } {
+  const analyze = vi.fn<JobAnalyst['analyze']>(impl ?? (async () => analysisResult))
+  return {
+    analyze,
+    close: vi.fn(async () => undefined),
+  }
+}
+
 let app: FastifyInstance
+let fakeAnalyst: ReturnType<typeof createFakeAnalyst>
 
 beforeAll(async () => {
-  app = buildApp({ sharedSecret: SECRET, logger: false })
+  fakeAnalyst = createFakeAnalyst()
+  app = buildApp({ sharedSecret: SECRET, logger: false, jobAnalyst: fakeAnalyst })
   await app.ready()
 })
 
@@ -75,25 +100,27 @@ describe('authentification interne', () => {
   })
 
   it('accepte le secret via l’en-tête x-gateway-secret', async () => {
+    fakeAnalyst.analyze.mockResolvedValueOnce(analysisResult)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/tasks/analyze-job',
       headers: { 'x-gateway-secret': SECRET },
       payload: validTask,
     })
-    expect(res.statusCode).toBe(501)
-    expect(res.json().error.code).toBe('NOT_IMPLEMENTED')
+    expect(res.statusCode).toBe(200)
+    expect(res.json().status).toBe('completed')
   })
 
   it('accepte le secret via Authorization: Bearer', async () => {
+    fakeAnalyst.analyze.mockResolvedValueOnce(analysisResult)
     const res = await app.inject({
       method: 'POST',
       url: '/v1/tasks/analyze-job',
       headers: { authorization: `Bearer ${SECRET}` },
       payload: validTask,
     })
-    expect(res.statusCode).toBe(501)
-    expect(res.json().error.code).toBe('NOT_IMPLEMENTED')
+    expect(res.statusCode).toBe(200)
+    expect(res.json().status).toBe('completed')
   })
 })
 
@@ -152,20 +179,108 @@ describe('validation des tâches', () => {
   })
 })
 
-describe('réponses normalisées', () => {
-  it('renvoie une trace_id sur la tâche non encore implémentée', async () => {
+describe('exécution Job Analyst', () => {
+  it('renvoie une réponse normalisée quand l’analyse réussit', async () => {
+    fakeAnalyst.analyze.mockResolvedValueOnce(analysisResult)
+
     const res = await app.inject({
       method: 'POST',
       url: '/v1/tasks/analyze-job',
       headers: { 'x-gateway-secret': SECRET },
       payload: validTask,
     })
+
+    expect(res.statusCode).toBe(200)
     const body = res.json()
-    expect(body.error.trace_id).toMatch(
+    expect(body.task_id).toBe(taskId)
+    expect(body.status).toBe('completed')
+    expect(body.model_used).toBe('nvidia/qwen/qwen4-35b-a3b')
+    expect(body.duration_ms).toBe(1234)
+    expect(body.warnings).toEqual([])
+    expect(body.trace_id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    )
+    expect(body.result.summary).toContain('TypeScript')
+    expect(body.result.extracted_requirements[0].name).toBe('TypeScript')
+    expect(body.result.confidence).toBe(0.91)
+
+    expect(fakeAnalyst.analyze).toHaveBeenCalledWith({
+      taskId,
+      jobId,
+      jobText: validTask.payload.job_text,
+      requestedModel: undefined,
+    })
+  })
+
+  it('transmet le modèle demandé quand il est présent', async () => {
+    fakeAnalyst.analyze.mockResolvedValueOnce({
+      ...analysisResult,
+      modelUsed: 'openai/gpt-5-mini',
+    })
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/tasks/analyze-job',
+      headers: { 'x-gateway-secret': SECRET },
+      payload: { ...validTask, requested_model: 'openai/gpt-5-mini' },
+    })
+
+    expect(res.statusCode).toBe(200)
+    expect(fakeAnalyst.analyze).toHaveBeenLastCalledWith(
+      expect.objectContaining({ requestedModel: 'openai/gpt-5-mini' }),
     )
   })
 
+  it('mappe une sortie modèle invalide en MODEL_OUTPUT_INVALID', async () => {
+    fakeAnalyst.analyze.mockRejectedValueOnce(
+      new JobAnalystError('MODEL_OUTPUT_INVALID', 'Sortie invalide.'),
+    )
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/tasks/analyze-job',
+      headers: { 'x-gateway-secret': SECRET },
+      payload: validTask,
+    })
+
+    expect(res.statusCode).toBe(502)
+    expect(res.json().error.code).toBe('MODEL_OUTPUT_INVALID')
+  })
+
+  it('mappe un modèle indisponible en MODEL_UNAVAILABLE', async () => {
+    fakeAnalyst.analyze.mockRejectedValueOnce(
+      new JobAnalystError('MODEL_UNAVAILABLE', 'Modèle indisponible.'),
+    )
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/tasks/analyze-job',
+      headers: { 'x-gateway-secret': SECRET },
+      payload: validTask,
+    })
+
+    expect(res.statusCode).toBe(502)
+    expect(res.json().error.code).toBe('MODEL_UNAVAILABLE')
+  })
+
+  it('mappe un timeout en TASK_TIMEOUT', async () => {
+    fakeAnalyst.analyze.mockRejectedValueOnce(
+      new JobAnalystError('TASK_TIMEOUT', 'Timeout.', 504),
+    )
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/tasks/analyze-job',
+      headers: { 'x-gateway-secret': SECRET },
+      payload: validTask,
+    })
+
+    expect(res.statusCode).toBe(504)
+    expect(res.json().error.code).toBe('TASK_TIMEOUT')
+  })
+})
+
+describe('réponses normalisées', () => {
   it('renvoie NOT_FOUND pour une route inconnue', async () => {
     const res = await app.inject({
       method: 'GET',

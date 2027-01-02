@@ -9,8 +9,10 @@ import rateLimit from '@fastify/rate-limit'
 import {
   analyzeJobPayloadSchema,
   taskRequestSchema,
+  taskResponseSchema,
   type ApiError,
 } from '@jobradar/contracts'
+import { JobAnalystError, type JobAnalyst } from './agents/job-analyst.js'
 import { getOpenCodeSdkInfo } from './opencode.js'
 
 export const SERVICE_NAME = 'jobradar-gateway'
@@ -19,6 +21,7 @@ export const SERVICE_VERSION = '0.1.0'
 export interface BuildAppOptions {
   sharedSecret: string
   logger?: FastifyServerOptions['logger']
+  jobAnalyst?: JobAnalyst
 }
 
 interface ValidationIssue {
@@ -75,6 +78,10 @@ function formatIssues(issues: readonly { path: PropertyKey[]; code: string; mess
     code: issue.code,
     message: issue.message,
   }))
+}
+
+function statusCodeForJobAnalystError(error: JobAnalystError): number {
+  return error.statusCode
 }
 
 export function buildApp(options: BuildAppOptions): FastifyInstance {
@@ -195,25 +202,79 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
         )
     }
 
-    request.log.info(
-      {
-        correlation_id: envelope.data.correlation_id,
-        task_id: envelope.data.task_id,
-        task_type: envelope.data.task_type,
-        trace_id: traceId,
-      },
-      'task accepted for validation (agent execution pending)',
-    )
+    if (!options.jobAnalyst) {
+      return reply
+        .code(503)
+        .send(
+          buildError(
+            'MODEL_UNAVAILABLE',
+            "L'agent Job Analyst n'est pas configuré.",
+            traceId,
+          ),
+        )
+    }
 
-    return reply
-      .code(501)
-      .send(
-        buildError(
-          'NOT_IMPLEMENTED',
-          "L'exécution de l'agent Job Analyst via OpenCode SDK sera branchée au lot suivant.",
-          traceId,
-        ),
+    try {
+      const analysis = await options.jobAnalyst.analyze({
+        taskId: envelope.data.task_id,
+        jobId: payload.data.job_id,
+        jobText: payload.data.job_text,
+        requestedModel: envelope.data.requested_model,
+      })
+
+      const response = taskResponseSchema.parse({
+        task_id: envelope.data.task_id,
+        status: 'completed',
+        model_used: analysis.modelUsed,
+        duration_ms: analysis.durationMs,
+        result: analysis.result,
+        warnings: analysis.warnings,
+        trace_id: traceId,
+      })
+
+      request.log.info(
+        {
+          correlation_id: envelope.data.correlation_id,
+          task_id: envelope.data.task_id,
+          task_type: envelope.data.task_type,
+          trace_id: traceId,
+          model_used: analysis.modelUsed,
+          duration_ms: analysis.durationMs,
+        },
+        'analyze_job completed',
       )
+
+      return reply.code(200).send(response)
+    } catch (error) {
+      if (error instanceof JobAnalystError) {
+        request.log.warn(
+          {
+            err: error,
+            correlation_id: envelope.data.correlation_id,
+            task_id: envelope.data.task_id,
+            trace_id: traceId,
+            code: error.code,
+          },
+          'analyze_job failed',
+        )
+        return reply
+          .code(statusCodeForJobAnalystError(error))
+          .send(buildError(error.code, error.message, traceId))
+      }
+
+      request.log.error(
+        {
+          err: error,
+          correlation_id: envelope.data.correlation_id,
+          task_id: envelope.data.task_id,
+          trace_id: traceId,
+        },
+        'analyze_job failed unexpectedly',
+      )
+      return reply
+        .code(500)
+        .send(buildError('INTERNAL_ERROR', 'Erreur interne du service.', traceId))
+    }
   })
 
   return app
